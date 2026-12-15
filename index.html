@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfoliobuilder Manager</title>
+<style>
+:root{--bg:#f6f1ff;--bg2:#ece3ff;--card:#fff;--ink:#2b1b4d;--mut:#7a6a9e;--line:#e3d8fa;--p:#8b5cf6;--pd:#6d28d9;--g:#22c55e;--gd:#15803d;--o:#fb923c;--od:#c2410c;--k:#ec4899;--kd:#be185d;--r:#ef4444;--rd:#b91c1c;--b:#38bdf8;--bd:#0369a1}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--bg),var(--bg2));min-height:100vh;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.45;z-index:0;animation:fl 14s ease-in-out infinite alternate}
+.b1{width:340px;height:340px;background:#c4b5fd;top:-80px;left:-60px}.b2{width:300px;height:300px;background:#f9a8d4;bottom:-80px;right:-40px;animation-delay:-5s}.b3{width:240px;height:240px;background:#93c5fd;top:45%;left:55%;animation-delay:-9s}
+@keyframes fl{to{transform:translate(60px,40px) scale(1.15)}}
+.screen{position:relative;z-index:1;min-height:100vh;display:none}.screen.on{display:block}
+.center{display:flex;align-items:center;justify-content:center;padding:20px;min-height:100vh}
+.panel{background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 50px rgba(109,40,217,.15)}
+.auth{width:100%;max-width:420px;padding:36px;text-align:center;animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(20px)}}
+.logo{width:68px;height:68px;margin:0 auto 14px;border-radius:20px;background:linear-gradient(135deg,var(--p),var(--k));display:grid;place-items:center;font-size:32px;color:#fff;box-shadow:0 6px 0 var(--pd),0 14px 24px rgba(109,40,217,.35);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+h1{font-size:26px;letter-spacing:-.5px}h2{font-size:18px}.sub{color:var(--mut);font-size:14px;margin:6px 0 20px}
+label{display:block;text-align:left;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font:inherit;color:var(--ink);background:#fff;transition:.2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 4px rgba(139,92,246,.18)}
+.btn{border:0;cursor:pointer;font:600 14px inherit;font-family:inherit;color:#fff;padding:12px 20px;border-radius:13px;background:linear-gradient(180deg,var(--p),var(--pd));box-shadow:0 5px 0 #4c1d95,0 10px 16px rgba(109,40,217,.3);transition:transform .1s,box-shadow .1s,filter .2s;display:inline-flex;align-items:center;gap:7px;position:relative;top:0}
+.btn:hover{filter:brightness(1.08);transform:translateY(-2px)}.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #4c1d95,0 3px 6px rgba(109,40,217,.3)}
+.btn.g{background:linear-gradient(180deg,#4ade80,var(--g));box-shadow:0 5px 0 var(--gd),0 10px 16px rgba(34,197,94,.3)}.btn.o{background:linear-gradient(180deg,#fdba74,var(--o));box-shadow:0 5px 0 var(--od),0 10px 16px rgba(251,146,60,.3)}
+.btn.k{background:linear-gradient(180deg,#f472b6,var(--k));box-shadow:0 5px 0 var(--kd),0 10px 16px rgba(236,72,153,.3)}.btn.r{background:linear-gradient(180deg,#f87171,var(--r));box-shadow:0 5px 0 var(--rd),0 10px 16px rgba(239,68,68,.3)}
+.btn.b{background:linear-gradient(180deg,#7dd3fc,var(--b));box-shadow:0 5px 0 var(--bd),0 10px 16px rgba(56,189,248,.3)}
+.btn.g:active{box-shadow:0 1px 0 var(--gd)}.btn.o:active{box-shadow:0 1px 0 var(--od)}.btn.k:active{box-shadow:0 1px 0 var(--kd)}.btn.r:active{box-shadow:0 1px 0 var(--rd)}.btn.b:active{box-shadow:0 1px 0 var(--bd)}
+.btn.sm{padding:8px 13px;font-size:12.5px;border-radius:10px;box-shadow-top:0}.btn.full{width:100%;justify-content:center;margin-top:20px}
+.err{color:var(--rd);font-size:13px;margin-top:10px;min-height:18px}
+.note{font-size:12px;color:var(--mut);margin-top:14px;line-height:1.5}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 26px;background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px}.brand .logo{width:44px;height:44px;font-size:22px;margin:0;border-radius:13px;box-shadow:0 4px 0 var(--pd);animation:none}
+.brand b{font-size:18px}.brand small{display:block;color:var(--mut);font-size:12px}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:22px;padding:22px 26px;max-width:1300px;margin:0 auto}
+@media(max-width:850px){.wrap{grid-template-columns:1fr;padding:14px}header{padding:12px 14px}}
+.side{padding:18px;align-self:start;position:sticky;top:90px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{padding:12px;border-radius:14px;color:#fff;text-align:center}.stat b{font-size:24px;display:block}.stat span{font-size:12px;opacity:.95}
+.person{padding:11px 13px;border-radius:13px;cursor:pointer;border:2px solid transparent;margin-top:8px;transition:.2s;animation:in .35s both}
+@keyframes in{from{opacity:0;transform:translateX(-12px)}}
+.person:hover{background:#f3ecff;transform:translateX(3px)}.person.on{background:linear-gradient(135deg,#ede4ff,#fbe8f6);border-color:var(--p)}
+.person b{display:block;font-size:14.5px}.person small{color:var(--mut);font-size:12px}
+.main{padding:24px;min-height:420px}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.chip{padding:9px 15px;border-radius:30px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:13.5px;transition:.2s}
+.chip:hover{border-color:var(--p);transform:translateY(-2px)}.chip.on{background:linear-gradient(180deg,var(--p),var(--pd));color:#fff;border-color:var(--pd);box-shadow:0 4px 12px rgba(109,40,217,.35)}
+.chip i{font-style:normal;opacity:.8;font-weight:500;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.rec{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;transition:.25s;animation:pop .4s both}
+.rec:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(109,40,217,.16)}
+.rec .ic{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#fecaca,#fca5a5);display:grid;place-items:center;font-size:20px;margin-bottom:10px}
+.rec b{display:block;word-break:break-word}.rec small{color:var(--mut);display:block;margin:3px 0 12px;font-size:12px;word-break:break-word}.rec .row{display:flex;gap:8px}
+.empty{text-align:center;color:var(--mut);padding:50px 10px}.empty .big{font-size:52px;animation:bob 3s infinite}
+.bar{height:8px;background:#efe7ff;border-radius:8px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--k));transition:width .6s}
+.modal{position:fixed;inset:0;background:rgba(43,27,77,.45);backdrop-filter:blur(4px);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}.modal .panel{width:100%;max-width:440px;padding:26px;animation:pop .35s cubic-bezier(.2,1.4,.4,1);max-height:92vh;overflow:auto}
+.mbtn{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:30px;z-index:30;transition:.4s;font-size:14px}#toast.on{transform:translateX(-50%) translateY(0)}
+.hr{display:flex;gap:12px;flex-wrap:wrap}.bx{display:inline-block;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:20px;margin:0 0 12px}.bx.r{background:#fee2e2;color:var(--rd)}.bx.o{background:#ffedd5;color:var(--od)}.bx.g{background:#dcfce7;color:var(--gd)}.bx.n{background:#f1eaff;color:var(--mut)}.li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}.li small{color:var(--mut);display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<!-- Connect folder -->
+<div class="screen on" id="sConnect"><div class="center"><div class="panel auth">
+<div class="logo">🗂️</div><h1>Portfoliobuilder Manager</h1>
+<p class="sub">Connect the folder where this file is saved. All data and PDFs are stored there.</p>
+<button class="btn full" id="bConnect">📁 Select data folder</button>
+<div class="err" id="eConnect"></div>
+<p class="note">Use Chrome or Edge. Choose the same folder that contains this HTML file, and allow read and write access when asked.</p>
+</div></div></div>
+
+<!-- Login / setup -->
+<div class="screen" id="sAuth"><div class="center"><div class="panel auth">
+<div class="logo">🔐</div><h1 id="aTitle">Welcome back</h1><p class="sub" id="aSub">Enter your password to open your vault.</p>
+<label>Password</label><input type="password" id="pw" autocomplete="off">
+<div id="pw2w" style="display:none"><label>Confirm password</label><input type="password" id="pw2" autocomplete="off"></div><div id="qw" style="display:none"><p class="note" style="text-align:left;margin-top:18px"><b>Recovery questions.</b> They let you reset a forgotten password. Anyone who knows these answers and has your folder could open your data, so pick answers others cannot guess.</p><label>Your nickname</label><input id="s1" autocomplete="off"><label>Name of your school</label><input id="s2" autocomplete="off"><label>First bank where you opened an account</label><input id="s3" autocomplete="off"></div>
+<button class="btn full" id="bAuth">Unlock</button><div class="err" id="eAuth"></div><a href="#" id="fgt" style="display:none;font-size:13px;color:var(--pd);font-weight:600">Forgot password?</a>
+<p class="note">Your data and PDFs are encrypted (AES-256). A forgotten password can be reset with your recovery answers. Without both, the data cannot be recovered.</p>
+</div></div></div>
+
+<!-- App -->
+<div class="screen" id="sApp">
+<header><div class="brand"><div class="logo">🗂️</div><div><b>Portfoliobuilder Manager</b><small id="fname">Folder connected</small></div></div>
+<div class="hr"><button class="btn o sm" id="bell">🔔 Reminders</button><button class="btn g sm" id="bSec">🔑 Security</button><button class="btn b sm" id="bBk">💾 Backup</button><button class="btn k sm" id="bOut">🚪 Log out</button></div></header>
+<div class="wrap">
+<aside class="panel side">
+<div class="stats"><div class="stat" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)"><b id="stP">0</b><span>People</span></div><div class="stat" style="background:linear-gradient(135deg,#f9a8d4,#ec4899)"><b id="stD">0</b><span>Documents</span></div></div>
+<button class="btn g full" style="margin:0 0 12px" id="bAddP">➕ Add person</button>
+<input id="q" placeholder="Search name, mobile or PAN">
+<div id="plist"></div>
+</aside>
+<section class="panel main" id="main"></section>
+</div></div>
+
+<div class="modal" id="modal"><div class="panel" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAT_LIMIT=200;
+let root,cfg=null,db={persons:[],cats:[],recs:[]},selP=null,selC=null;
+
+/* ---------- storage helpers ---------- */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('pbm',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idbGet=async k=>{const d=await idb();return new Promise(r=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})};
+const idbSet=async(k,v)=>{const d=await idb();return new Promise(r=>{const t=d.transaction('h','readwrite');t.objectStore('h').put(v,k);t.oncomplete=r})};
+async function readJSON(n){try{const f=await(await root.getFileHandle(n)).getFile();return JSON.parse(await f.text())}catch(e){return null}}
+async function writeJSON(n,o){const w=await(await root.getFileHandle(n,{create:true})).createWritable();await w.write(JSON.stringify(o,null,1));await w.close()}
+const enc=new TextEncoder(),dec=new TextDecoder();let key=null;
+const hex=u=>[...new Uint8Array(u)].map(x=>x.toString(16).padStart(2,'0')).join(''),unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+async function deriveKey(pw,salt,ext=false,it=310000){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:unhex(salt),iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},ext,['encrypt','decrypt'])}
+async function seal(buf,k=key){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,buf)),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
+const open=(buf,k=key)=>{buf=new Uint8Array(buf);return crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12))};
+async function readBin(n){try{return await(await(await root.getFileHandle(n)).getFile()).arrayBuffer()}catch(e){return null}}
+async function writeBin(n,b){const w=await(await root.getFileHandle(n,{create:true})).createWritable();await w.write(b);await w.close()}
+async function writeEnc(pid,cid,fid,buf){const d=await dirAt(['PortfolioFiles',pid,cid],true),w=await(await d.getFileHandle(fid+'.enc',{create:true})).createWritable();await w.write(await seal(buf));await w.close()}
+const save=async()=>writeBin('pbm-data.enc',await seal(enc.encode(JSON.stringify(db))));
+async function dirAt(parts,create){let d=root;for(const p of parts)d=await d.getDirectoryHandle(p,{create});return d}
+const safe=s=>String(s).replace(/[^\w.\- ]+/g,'_').slice(0,60);
+const hash=async(p,s)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(s),iterations:150000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- ui helpers ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+function modal(html){$('#mbox').innerHTML=html;$('#modal').classList.add('on')}
+const closeM=()=>$('#modal').classList.remove('on');
+$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeM()});
+
+/* ---------- folder + auth ---------- */
+async function start(){
+  if(!window.showDirectoryPicker){$('#eConnect').textContent='This browser cannot write to folders. Open this file in Chrome or Edge.';$('#bConnect').disabled=true;return}
+  try{const h=await idbGet('root');if(h){root=h;if(await h.queryPermission({mode:'readwrite'})==='granted')return afterConnect();$('#bConnect').textContent='🔓 Reconnect folder "'+h.name+'"'}}catch(e){}
+}
+$('#bConnect').onclick=async()=>{
+  try{
+    const h=await idbGet('root');
+    if(h){if(await h.requestPermission({mode:'readwrite'})==='granted'){root=h;return afterConnect()}}
+    root=await showDirectoryPicker({mode:'readwrite'});await idbSet('root',root);afterConnect();
+  }catch(e){$('#eConnect').textContent=e.name==='AbortError'?'':'Could not open folder: '+e.message}
+};
+const rnd=()=>hex(crypto.getRandomValues(new Uint8Array(16))),norm=a=>a.trim().toLowerCase().replace(/\s+/g,' ');
+const ans=i=>[1,2,3].map(n=>norm($('#'+i+n).value)).join('|'),ansOk=i=>[1,2,3].every(n=>norm($('#'+i+n).value).length>=2);
+const QH=i=>`<label>Your nickname</label><input id="${i}1" autocomplete="off"><label>Name of your school</label><input id="${i}2" autocomplete="off"><label>First bank where you opened an account</label><input id="${i}3" autocomplete="off">`;
+const newKey=()=>crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+const useRaw=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',true,['encrypt','decrypt']);
+const unwrapPw=async pw=>open(unhex(cfg.wrapP),await deriveKey(pw,cfg.salt));
+const wrapP=async(raw,pw,salt)=>hex(await seal(raw,await deriveKey(pw,salt)));
+const wrapA=async(raw,a,salt)=>hex(await seal(raw,await deriveKey(a,salt,false,600000)));
+async function mkCfg(pw,a){const raw=await crypto.subtle.exportKey('raw',key),salt=rnd(),saltA=rnd();return{v:3,salt,saltA,wrapP:await wrapP(raw,pw,salt),wrapA:await wrapA(raw,a,saltA)}}
+async function loadData(){const f=await readBin('pbm-data.enc');if(f)db=JSON.parse(dec.decode(await open(f)))}
+async function afterConnect(){
+  cfg=await readJSON('pbm-config.json');db={persons:[],cats:[],recs:[]};key=null;
+  const setup=!cfg,up=cfg&&cfg.v!==3;
+  $('#aTitle').textContent=setup?'Create your password':!cfg.v?'Upgrade to encryption':cfg.v===2?'Add password recovery':'Welcome back';
+  $('#aSub').textContent=setup?'This password encrypts all data and PDFs. Set recovery answers in case you forget it.':up?'Enter your current password and set your recovery answers.':'Enter your password to unlock your vault.';
+  $('#pw2w').style.display=setup?'block':'none';$('#qw').style.display=(setup||up)?'block':'none';$('#fgt').style.display=cfg&&cfg.v===3?'inline-block':'none';
+  $('#bAuth').textContent=setup?'Create and enter':up?'Upgrade and enter':'Unlock';
+  ['pw','pw2','s1','s2','s3'].forEach(i=>$('#'+i).value='');$('#eAuth').textContent='';show('sAuth');
+}
+async function migrate(){let fails=0;
+  for(const r of db.recs){try{
+    const pe=db.persons.find(x=>x.id===r.p),c=db.cats.find(x=>x.id===r.c);
+    const d=await dirAt(['PortfolioFiles',safe(pe.name)+'_'+pe.pan,safe(c.name)],false);
+    const buf=await(await(await d.getFileHandle(r.file)).getFile()).arrayBuffer();
+    r.f=uid();r.name=String(r.file).replace(/^\d+_/,'');await writeEnc(r.p,r.c,r.f,buf);delete r.file;
+  }catch(x){fails++}}return fails}
+$('#bAuth').onclick=async()=>{
+  const p=$('#pw').value,e=$('#eAuth'),b=$('#bAuth');e.textContent='';let legacy=false,fails=0;
+  try{
+    b.disabled=true;const need=!cfg||cfg.v!==3;
+    if(!cfg){if(p.length<8)return e.textContent='Use at least 8 characters.';if(p!==$('#pw2').value)return e.textContent='Passwords do not match.'}
+    if(need&&!ansOk('s'))return e.textContent='Answer all three recovery questions (at least 2 characters each).';
+    e.textContent='Working…';
+    if(!cfg){key=await newKey()}
+    else if(cfg.v===3){
+      try{key=await useRaw(await unwrapPw(p))}catch(x){key=null;return e.textContent='Wrong password. Try again.'}
+      await loadData();
+    }else if(cfg.v===2){
+      key=await deriveKey(p,cfg.salt,true);
+      try{await open(unhex(cfg.check))}catch(x){key=null;return e.textContent='Wrong password. Try again.'}
+      await loadData();
+    }else{
+      if(await hash(p,cfg.salt)!==cfg.hash)return e.textContent='Wrong password. Try again.';
+      legacy=true;e.textContent='Encrypting your existing files…';key=await newKey();
+      const old=await readJSON('pbm-data.json');if(old)db=old;fails=await migrate();
+    }
+    if(!db.cats.length)db.cats=[{id:'edu',name:'Educational Certificates',icon:'🎓',limit:50,builtin:1},{id:'ins',name:'Insurance Policies',icon:'🛡️',limit:25,builtin:1}];
+    await save();
+    if(need){cfg=await mkCfg(p,ans('s'));await writeJSON('pbm-config.json',cfg)}
+    if(legacy&&!fails){try{const pf=await dirAt(['PortfolioFiles'],false);for(const pe of db.persons)try{await pf.removeEntry(safe(pe.name)+'_'+pe.pan,{recursive:true})}catch(x){}await root.removeEntry('pbm-data.json')}catch(x){}}
+    $('#fname').textContent='Folder: '+root.name;enter();
+    if(legacy)setTimeout(()=>toast(fails?`Encrypted, but ${fails} old file(s) could not be converted and were left in place`:'Upgrade complete: all PDFs are now encrypted'),700);
+  }catch(x){e.textContent='Error: '+x.message}finally{b.disabled=false}
+};
+$('#fgt').onclick=ev=>{ev.preventDefault();
+  modal(`<h2>Reset password</h2><p class="sub">Answer your three recovery questions, then choose a new password.</p>${QH('a')}<label>New password</label><input type="password" id="np"><label>Confirm new password</label><input type="password" id="np2"><div class="err" id="e"></div><div class="mbtn"><button class="btn b sm" onclick="closeM()">Cancel</button><button class="btn g sm" id="s">Reset and enter</button></div>`);
+  $('#s').onclick=async()=>{const e=$('#e'),np=$('#np').value;
+    if(!ansOk('a'))return e.textContent='Answer all three questions.';
+    if(np.length<8)return e.textContent='Use at least 8 characters.';if(np!==$('#np2').value)return e.textContent='Passwords do not match.';
+    try{e.style.color='var(--mut)';e.textContent='Checking…';let raw;
+      try{raw=await open(unhex(cfg.wrapA),await deriveKey(ans('a'),cfg.saltA,false,600000))}catch(x){e.style.color='var(--rd)';return e.textContent='Answers do not match.'}
+      key=await useRaw(raw);await loadData();const salt=rnd();cfg={...cfg,salt,wrapP:await wrapP(raw,np,salt)};await writeJSON('pbm-config.json',cfg);
+      closeM();$('#fname').textContent='Folder: '+root.name;enter();toast('Password reset')
+    }catch(x){e.style.color='var(--rd)';e.textContent='Error: '+x.message}}};
+$('#bSec').onclick=()=>{
+  modal(`<h2>🔑 Security</h2><p class="sub">Change your password, your recovery answers, or both. Nothing is re-encrypted, so this is instant.</p><label>Current password</label><input type="password" id="cp"><label>New password (leave empty to keep)</label><input type="password" id="np"><label>Confirm new password</label><input type="password" id="np2"><p class="note" style="margin-top:16px"><b>New recovery answers</b> (leave all empty to keep)</p>${QH('a')}<div class="err" id="e"></div><div class="mbtn"><button class="btn b sm" onclick="closeM()">Cancel</button><button class="btn g sm" id="s">Save changes</button></div>`);
+  $('#s').onclick=async()=>{const e=$('#e'),np=$('#np').value,any=[1,2,3].some(n=>$('#a'+n).value.trim());
+    if(!np&&!any)return e.textContent='Enter a new password, new answers, or both.';
+    if(np&&np.length<8)return e.textContent='Use at least 8 characters.';if(np&&np!==$('#np2').value)return e.textContent='Passwords do not match.';
+    if(any&&!ansOk('a'))return e.textContent='Fill all three answers (at least 2 characters each).';
+    try{await unwrapPw($('#cp').value)}catch(x){return e.textContent='Current password is wrong.'}
+    try{const raw=await crypto.subtle.exportKey('raw',key),n={...cfg};
+      if(np){n.salt=rnd();n.wrapP=await wrapP(raw,np,n.salt)}
+      if(any){n.saltA=rnd();n.wrapA=await wrapA(raw,ans('a'),n.saltA)}
+      await writeJSON('pbm-config.json',n);cfg=n;closeM();toast(np&&any?'Password and recovery answers updated':np?'Password changed':'Recovery answers updated')
+    }catch(x){e.textContent='Error: '+x.message}}};
+['pw','pw2'].forEach(i=>$('#'+i).addEventListener('keydown',e=>{if(e.key==='Enter')$('#bAuth').click()}));
+function enter(){selP=db.persons[0]?.id||null;selC=db.cats[0].id;show('sApp');render();const n=due().length;if(n)setTimeout(()=>toast(`🔔 ${n} document${n>1?'s':''} expired or expiring soon`),600)}
+$('#bOut').onclick=()=>{selP=null;$('#pw').value='';closeM();afterConnect()};
+let idle;const bump=()=>{clearTimeout(idle);if($('#sApp').classList.contains('on'))idle=setTimeout(()=>{$('#bOut').click();toast('Locked after 10 minutes of inactivity')},6e5)};['click','keydown','mousemove','touchstart'].forEach(v=>addEventListener(v,bump,{passive:true}));
+
+/* ---------- render ---------- */
+const count=(p,c)=>db.recs.filter(r=>r.p===p&&r.c===c).length;
+function render(){
+  $('#stP').textContent=db.persons.length;$('#stD').textContent=db.recs.length;{const n=due().length;$('#bell').textContent='🔔 Reminders'+(n?' ('+n+')':'')}
+  const q=$('#q').value.trim().toLowerCase();
+  const list=db.persons.filter(p=>!q||(p.name+p.mobile+p.pan).toLowerCase().includes(q));
+  $('#plist').innerHTML=list.map((p,i)=>`<div class="person ${p.id===selP?'on':''}" style="animation-delay:${i*40}ms" data-id="${p.id}"><b>${esc(p.name)}</b><small>📱 ${esc(p.mobile)} · PAN ${esc(p.pan)}</small></div>`).join('')||'<p class="note">No people found.</p>';
+  document.querySelectorAll('.person').forEach(e=>e.onclick=()=>{selP=e.dataset.id;render()});
+  const p=db.persons.find(x=>x.id===selP),m=$('#main');
+  if(!p){m.innerHTML='<div class="empty"><div class="big">👤</div><h2>Add your first person</h2><p class="sub">Each person gets their own certificates, policies and custom categories.</p></div>';return}
+  if(!db.cats.find(c=>c.id===selC))selC=db.cats[0].id;
+  const cat=db.cats.find(c=>c.id===selC),n=count(p.id,cat.id),lim=cat.limit,recs=db.recs.filter(r=>r.p===p.id&&r.c===cat.id);
+  m.innerHTML=`<div class="phead"><div><h1>${esc(p.name)}</h1><p class="sub" style="margin:4px 0 0">📱 ${esc(p.mobile)} &nbsp; 🪪 ${esc(p.pan)}</p></div><button class="btn r sm" id="dP">🗑 Delete person</button></div>
+  <div class="chips">${db.cats.map(c=>`<div class="chip ${c.id===selC?'on':''}" data-c="${c.id}">${c.icon} ${esc(c.name)}<i>${count(p.id,c.id)}/${c.limit}</i></div>`).join('')}<button class="btn o sm" id="aC">➕ New category</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h2>${cat.icon} ${esc(cat.name)}</h2><div class="bar"><i style="width:${n/lim*100}%"></i></div><small class="sub">${n} of ${lim} used</small></div>
+  <div style="display:flex;gap:10px">${cat.builtin?'':'<button class="btn r sm" id="dC">Remove category</button>'}<button class="btn b" id="aR">📄 Upload PDF</button></div></div>
+  <div class="grid">${recs.map((r,i)=>`<div class="rec" style="animation-delay:${i*50}ms"><div class="ic">📕</div><b>${esc(r.title)}</b><small>${esc(r.note||'')}${r.note?' · ':''}Added ${new Date(r.at).toLocaleDateString('en-IN')}</small>${badge(r)}<div class="row"><button class="btn g sm" data-v="${r.id}">👁 View</button><button class="btn o sm" data-x="${r.id}" title="Set expiry date">⏰</button><button class="btn r sm" data-d="${r.id}">Delete</button></div></div>`).join('')||`<div class="empty" style="grid-column:1/-1"><div class="big">📂</div><p>No documents yet. Upload a PDF to get started.</p></div>`}</div>`;
+  m.querySelectorAll('.chip').forEach(e=>e.onclick=()=>{selC=e.dataset.c;render()});
+  $('#dP').onclick=()=>confirmBox(`Delete ${p.name} and all their PDFs? This cannot be undone.`,()=>delPerson(p));
+  $('#aC').onclick=addCat;$('#aR').onclick=()=>addRec(p,cat);
+  if($('#dC'))$('#dC').onclick=()=>confirmBox(`Remove category "${cat.name}" and its PDFs for everyone?`,()=>delCat(cat));
+  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>viewRec(b.dataset.v));
+  m.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>confirmBox('Delete this document?',()=>delRec(b.dataset.d)));
+  m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>setExp(b.dataset.x));
+}
+$('#q').oninput=render;
+
+function confirmBox(msg,fn){modal(`<h2>Please confirm</h2><p class="sub">${esc(msg)}</p><div class="mbtn"><button class="btn b sm" onclick="closeM()">Cancel</button><button class="btn r sm" id="ok">Yes, delete</button></div>`);$('#ok').onclick=async()=>{closeM();await fn()}}
+
+/* ---------- person ---------- */
+$('#bAddP').onclick=()=>{
+  modal(`<h2>Add person</h2><label>Full name</label><input id="n"><label>Mobile number</label><input id="m" maxlength="10" inputmode="numeric" placeholder="10 digits"><label>PAN number</label><input id="pn" maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase"><div class="err" id="e"></div><div class="mbtn"><button class="btn b sm" onclick="closeM()">Cancel</button><button class="btn g sm" id="s">Save person</button></div>`);
+  $('#s').onclick=async()=>{
+    const name=$('#n').value.trim(),mobile=$('#m').value.trim(),pan=$('#pn').value.trim().toUpperCase(),e=$('#e');
+    if(!name)return e.textContent='Enter the full name.';
+    if(!/^[6-9]\d{9}$/.test(mobile))return e.textContent='Enter a valid 10-digit mobile number.';
+    if(!/^[A-Z]{5}\d{4}[A-Z]$/.test(pan))return e.textContent='PAN must look like ABCDE1234F.';
+    const d=db.persons.find(x=>x.mobile===mobile||x.pan===pan);
+    if(d)return e.textContent=`Already exists: ${d.name} has this ${d.mobile===mobile?'mobile number':'PAN'}.`;
+    const p={id:uid(),name,mobile,pan,at:Date.now()};db.persons.push(p);await save();selP=p.id;closeM();render();toast('Person added');
+  };
+};
+async function delPerson(p){
+  try{await(await dirAt(['PortfolioFiles'],false)).removeEntry(p.id,{recursive:true})}catch(e){}
+  db.recs=db.recs.filter(r=>r.p!==p.id);db.persons=db.persons.filter(x=>x.id!==p.id);await save();selP=db.persons[0]?.id||null;render();toast('Person deleted');
+}
+
+/* ---------- categories ---------- */
+function addCat(){
+  modal(`<h2>New category</h2><label>Category name</label><input id="n" placeholder="e.g. Property Papers"><label>Icon (emoji)</label><input id="i" value="📁" maxlength="2"><div class="err" id="e"></div><div class="mbtn"><button class="btn b sm" onclick="closeM()">Cancel</button><button class="btn o sm" id="s">Create category</button></div>`);
+  $('#s').onclick=async()=>{
+    const name=$('#n').value.trim();if(!name)return $('#e').textContent='Enter a category name.';
+    if(db.cats.some(c=>c.name.toLowerCase()===name.toLowerCase()))return $('#e').textContent='This category already exists.';
+    const c={id:uid(),name,icon:$('#i').value||'📁',limit:CAT_LIMIT};db.cats.push(c);selC=c.id;await save();closeM();render();toast('Category created');
+  };
+}
+async function delCat(c){
+  for(const r of db.recs.filter(r=>r.c===c.id))await rmFile(r);
+  db.recs=db.recs.filter(r=>r.c!==c.id);db.cats=db.cats.filter(x=>x.id!==c.id);await save();render();toast('Category removed');
+}
+
+/* ---------- records ---------- */
+
+function addRec(p,cat){
+  if(count(p.id,cat.id)>=cat.limit)return toast(`Limit reached: ${cat.limit} documents for ${cat.name}`);
+  modal(`<h2>Upload to ${esc(cat.name)}</h2><label>Title</label><input id="t" placeholder="e.g. B.Com Degree"><label>Note (optional)</label><input id="no"><label>Expiry or renewal date (optional)</label><input type="date" id="ex"><label>PDF file</label><input type="file" id="f" accept="application/pdf,.pdf"><div class="err" id="e"></div><div class="mbtn"><button class="btn b sm" onclick="closeM()">Cancel</button><button class="btn g sm" id="s">Upload and save</button></div>`);
+  $('#s').onclick=async()=>{
+    const t=$('#t').value.trim(),f=$('#f').files[0],e=$('#e');
+    if(!t)return e.textContent='Enter a title.';if(!f)return e.textContent='Choose a PDF file.';
+    if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name))return e.textContent='Only PDF files are allowed.';
+    try{
+      $('#s').textContent='Saving…';const fid=uid();
+      await writeEnc(p.id,cat.id,fid,await f.arrayBuffer());
+      db.recs.push({id:uid(),p:p.id,c:cat.id,title:t,note:$('#no').value.trim(),exp:$('#ex').value||'',f:fid,name:f.name,at:Date.now()});await save();closeM();render();toast('PDF saved to folder');
+    }catch(x){e.textContent='Could not save: '+x.message;$('#s').textContent='Upload and save'}
+  };
+}
+async function viewRec(id){
+  const r=db.recs.find(x=>x.id===id);
+  try{const d=await dirAt(['PortfolioFiles',r.p,r.c],false),b=await(await(await d.getFileHandle(r.f+'.enc')).getFile()).arrayBuffer();
+    const u=URL.createObjectURL(new Blob([await open(b)],{type:'application/pdf'}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+  catch(e){toast('Could not open file (missing or damaged)')}
+}
+async function rmFile(r){try{await(await dirAt(['PortfolioFiles',r.p,r.c],false)).removeEntry(r.f+'.enc')}catch(e){}}
+async function delRec(id){const r=db.recs.find(x=>x.id===id);await rmFile(r);db.recs=db.recs.filter(x=>x.id!==id);await save();render();toast('Document deleted')}
+
+/* ---------- expiry reminders ---------- */
+const WARN=60;
+const daysLeft=r=>r.exp?Math.round((new Date(r.exp+'T00:00:00')-new Date(new Date().toDateString()))/864e5):null;
+const due=()=>db.recs.filter(r=>{const d=daysLeft(r);return d!==null&&d<=WARN}).sort((a,b)=>daysLeft(a)-daysLeft(b));
+function badge(r){const d=daysLeft(r);if(d===null)return '<span class="bx n">No expiry set</span>';
+  const dt=new Date(r.exp).toLocaleDateString('en-IN');
+  if(d<0)return `<span class="bx r">Expired ${-d} day${d<-1?'s':''} ago</span>`;
+  if(d===0)return '<span class="bx r">Expires today</span>';
+  if(d<=WARN)return `<span class="bx o">Expires in ${d} day${d>1?'s':''}</span>`;
+  return `<span class="bx g">Valid till ${dt}</span>`}
+$('#bell').onclick=()=>{
+  const l=due();
+  modal(`<h2>🔔 Reminders</h2><p class="sub">Expired or expiring within ${WARN} days.</p>${l.map(r=>{const p=db.persons.find(x=>x.id===r.p),c=db.cats.find(x=>x.id===r.c);return `<div class="li"><div><b>${esc(r.title)}</b><small>${esc(p?.name)} · ${esc(c?.name)}</small></div>${badge(r)}</div>`}).join('')||'<div class="empty"><div class="big">✅</div><p>Nothing is due. Add expiry dates to your documents to get reminders.</p></div>'}<div class="mbtn"><button class="btn b sm" onclick="closeM()">Close</button></div>`)};
+function setExp(id){
+  const r=db.recs.find(x=>x.id===id);
+  modal(`<h2>Expiry date</h2><p class="sub">${esc(r.title)}</p><label>Expiry or renewal date</label><input type="date" id="ex" value="${r.exp||''}"><div class="mbtn"><button class="btn b sm" onclick="closeM()">Cancel</button><button class="btn g sm" id="s">Save date</button></div>`);
+  $('#s').onclick=async()=>{r.exp=$('#ex').value||'';await save();closeM();render();toast('Expiry date saved')}}
+
+/* ---------- backup ---------- */
+async function copyDir(src,dst){for await(const[n,h]of src.entries()){
+  if(h.kind==='directory')await copyDir(h,await dst.getDirectoryHandle(n,{create:true}));
+  else{const w=await(await dst.getFileHandle(n,{create:true})).createWritable();await w.write(await h.getFile());await w.close()}}}
+$('#bBk').onclick=()=>{
+  modal(`<h2>💾 Backup</h2><p class="sub">Full backup copies your encrypted data and every encrypted PDF into a new dated folder. Pick a drive or folder outside this one, such as a pen drive.</p><button class="btn g full" style="margin-top:6px" id="b1">📁 Full backup to a folder</button><button class="btn b full" id="b2">⬇ Download encrypted data file only</button><div class="err" id="e" style="color:var(--gd)"></div><div class="mbtn"><button class="btn o sm" onclick="closeM()">Close</button></div>`);
+  $('#b2').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await seal(enc.encode(JSON.stringify(db)))]));a.download='portfoliobuilder-data-'+new Date().toISOString().slice(0,10)+'.enc';a.click();$('#e').style.color='var(--gd)';$('#e').textContent='Encrypted data file downloaded. It does not include the PDFs.'};
+  $('#b1').onclick=async()=>{const e=$('#e');e.style.color='var(--rd)';
+    try{const dest=await showDirectoryPicker({mode:'readwrite'});
+      if(await dest.isSameEntry(root))return e.textContent='Choose a different folder from the data folder.';
+      e.style.color='var(--mut)';e.textContent='Copying files…';
+      const bk=await dest.getDirectoryHandle('PBM-Backup-'+new Date().toISOString().slice(0,10),{create:true});
+      for(const n of['pbm-data.enc','pbm-config.json']){try{const w=await(await bk.getFileHandle(n,{create:true})).createWritable();await w.write(await(await root.getFileHandle(n)).getFile());await w.close()}catch(x){}}
+      try{await copyDir(await root.getDirectoryHandle('PortfolioFiles'),await bk.getDirectoryHandle('PortfolioFiles',{create:true}))}catch(x){}
+      e.style.color='var(--gd)';e.textContent='Backup complete: '+bk.name;toast('Backup complete')
+    }catch(x){e.style.color='var(--rd)';e.textContent=x.name==='AbortError'?'':'Backup failed: '+x.message}};
+};
+
+start();
+</script>
+</body>
+</html>
